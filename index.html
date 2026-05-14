@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S:üng — Wood, named.</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --color-bg: #FFFFFF;
+            --color-text: #1a1a1a;
+            --color-grey: #555555;
+            --color-light-grey: #999999;
+            --color-border: #E0E0E0;
+            --color-placeholder: #E8E2DA;
+            
+            --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-editorial: 'Cormorant Garamond', Georgia, serif;
+            
+            --ease-out: cubic-bezier(0.215, 0.610, 0.355, 1.000);
+        }
+
+        /* Essential Reset */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-ui);
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+            transition: opacity 0.3s var(--ease-out);
+        }
+
+        a:hover {
+            opacity: 0.6;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        /* Typography Utilities */
+        .tracked-uppercase {
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+        }
+
+        /* Animations */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+        }
+
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Structure Utilities */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .section-padding {
+            padding-top: 160px;
+            padding-bottom: 160px;
+        }
+
+        /* Custom Selection */
+        ::selection {
+            background-color: var(--color-placeholder);
+            color: var(--color-text);
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.98);
+            z-index: 100;
+            transition: border-color 0.3s ease;
+            border-bottom: 1px solid transparent;
+        }
+
+        nav.scrolled {
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .nav-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: auto;
+            padding: 40px 60px;
+        }
+
+        .logo {
+            font-family: var(--font-ui);
+            font-weight: 700;
+            font-size: 20px;
+            letter-spacing: -0.02em;
+        }
+
+        .desktop-links {
+            display: flex;
+            gap: 32px;
+        }
+
+        .desktop-links a {
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            position: relative;
+        }
+
+        .desktop-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background-color: var(--color-text);
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.4s var(--ease-out);
+        }
+
+        .desktop-links a:hover::after {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+
+        .mobile-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-family: var(--font-ui);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            padding: 8px 0;
+        }
+
+        /* Mobile Menu Overlay */
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: var(--color-bg);
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s var(--ease-out);
+        }
+
+        .mobile-menu.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .mobile-menu ul {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .mobile-menu a {
+            font-size: 24px;
+            font-weight: 300;
+            letter-spacing: 0.1em;
+        }
+
+        /* Hero Section */
+        #hero {
+            height: 100vh;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0 24px;
+        }
+
+        .hero-title {
+            font-family: var(--font-ui);
+            font-weight: 700;
+            font-size: clamp(80px, 10vw, 112px);
+            line-height: 0.9;
+            margin-bottom: 12px;
+            letter-spacing: -0.04em;
+        }
+
+        .hero-tag {
+            font-family: var(--font-editorial);
+            font-style: italic;
+            font-size: clamp(24px, 4vw, 28px);
+            color: #555;
+            margin-bottom: 32px;
+        }
+
+        .hero-note {
+            font-family: var(--font-ui);
+            font-size: 11px;
+            font-weight: 400;
+            letter-spacing: 0.2em;
+            color: var(--color-light-grey);
+            text-transform: uppercase;
+            margin-bottom: 40px;
+        }
+
+        .hero-cta {
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            cursor: pointer;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Pieces / Catalog */
+        #pieces {
+            background-color: var(--color-bg);
+        }
+
+        .category-group {
+            margin-bottom: 120px;
+        }
+
+        .category-header {
+            font-family: var(--font-ui);
+            font-weight: 400;
+            font-size: clamp(32px, 5vw, 48px);
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--color-border);
+            padding-bottom: 16px;
+            margin-bottom: 32px;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+        }
+
+        .product-card {
+            display: block;
+            position: relative;
+        }
+
+        .product-card a:hover {
+            opacity: 1; /* override base link hover to handle specifically */
+        }
+
+        .product-card:hover .product-img {
+            opacity: 0.85;
+        }
+
+        .product-img-wrapper {
+            width: 100%;
+            padding-top: 133.33%; /* 3:4 aspect ratio */
+            position: relative;
+            background-color: var(--color-placeholder);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .product-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--color-placeholder);
+            transition: opacity 0.4s var(--ease-out);
+        }
+
+        .product-title {
+            font-family: var(--font-ui);
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--color-text);
+            margin-bottom: 4px;
+        }
+
+        .product-material {
+            font-family: var(--font-editorial);
+            font-style: italic;
+            font-weight: 400;
+            font-size: 12px;
+            color: var(--color-light-grey);
+            margin-bottom: 6px;
+        }
+
+        .product-price {
+            font-family: var(--font-ui);
+            font-weight: 400;
+            font-size: 13px;
+            color: var(--color-text);
+        }
+
+        /* Sold Out Status overrides */
+        .product-card.sold .product-title,
+        .product-card.sold .product-price {
+            color: var(--color-light-grey);
+        }
+
+        .status-sold {
+            font-size: 11px;
+            letter-spacing: 0.1em;
+            margin-left: 12px;
+            margin-top: 4px;
+            font-weight: 600;
+            color: var(--color-light-grey);
+        }
+
+        .editorial-footer {
+            text-align: center;
+            margin-top: 80px;
+            padding-top: 80px;
+        }
+
+        .editorial-quote {
+            font-family: var(--font-editorial);
+            font-style: italic;
+            font-size: 18px;
+            color: var(--color-grey);
+            margin-bottom: 16px;
+        }
+
+        .editorial-note {
+            font-size: 12px;
+            color: var(--color-light-grey);
+        }
+
+        /* About Section */
+        #about {
+            border-top: 1px solid var(--color-border);
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: flex-start;
+        }
+
+        .about-label {
+            font-size: 12px;
+            color: var(--color-light-grey);
+            margin-bottom: 32px;
+            display: block;
+        }
+
+        .about-heading {
+            font-family: var(--font-editorial);
+            font-size: clamp(28px, 4vw, 36px);
+            font-weight: 400;
+            line-height: 1.3;
+            margin-bottom: 40px;
+            color: var(--color-text);
+        }
+
+        .about-body p {
+            font-size: 14px;
+            color: var(--color-grey);
+            line-height: 1.8;
+            margin-bottom: 24px;
+        }
+
+        .about-body p:last-child {
+            margin-bottom: 0;
+        }
+
+        .about-image-wrapper {
+            width: 100%;
+            padding-top: 133.33%;
+            background-color: var(--color-placeholder);
+            position: relative;
+        }
+
+        /* Process Section */
+        #process {
+            background-color: #FAFAFA;
+        }
+
+        .process-container {
+            max-width: 640px;
+            margin: 0 auto;
+        }
+
+        .process-header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .process-title {
+            font-size: 12px;
+            color: var(--color-light-grey);
+            display: block;
+        }
+
+        .process-step {
+            margin-bottom: 80px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+        }
+
+        .process-step.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .process-step:last-child {
+            margin-bottom: 0;
+        }
+
+        .step-number {
+            font-size: 13px;
+            font-weight: 300;
+            color: var(--color-light-grey);
+            margin-bottom: 16px;
+        }
+
+        .step-name {
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 16px;
+            color: var(--color-text);
+        }
+
+        .step-desc {
+            font-size: 14px;
+            color: var(--color-grey);
+            line-height: 1.8;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        /* Contact Section */
+        #contact {
+            background-color: var(--color-bg);
+            border-top: 1px solid var(--color-border);
+        }
+
+        .contact-container {
+            max-width: 480px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .contact-label {
+            font-size: 12px;
+            color: var(--color-light-grey);
+            margin-bottom: 24px;
+            display: block;
+        }
+
+        .contact-heading {
+            font-family: var(--font-editorial);
+            font-size: clamp(28px, 4vw, 36px);
+            font-weight: 400;
+            margin-bottom: 16px;
+        }
+
+        .contact-sub {
+            font-size: 13px;
+            color: var(--color-light-grey);
+            margin-bottom: 64px;
+        }
+
+        .contact-form {
+            text-align: left;
+        }
+
+        .form-group {
+            margin-bottom: 32px;
+        }
+
+        input, textarea {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--color-border);
+            padding: 12px 0;
+            font-family: var(--font-ui);
+            font-size: 14px;
+            color: var(--color-text);
+            transition: border-color 0.3s;
+            border-radius: 0;
+            appearance: none;
+        }
+
+        textarea {
+            resize: none;
+            min-height: 100px;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--color-text);
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: var(--color-light-grey);
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: transparent;
+            border: 1px solid var(--color-text);
+            color: var(--color-text);
+            padding: 18px;
+            font-family: var(--font-ui);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.3s var(--ease-out);
+            margin-top: 16px;
+        }
+
+        .submit-btn:hover {
+            background: var(--color-text);
+            color: var(--color-bg);
+        }
+
+        .thank-you-msg {
+            display: none;
+            padding: 64px 0;
+            font-size: 14px;
+            color: var(--color-grey);
+            border: 1px solid var(--color-border);
+        }
+
+        .contact-meta {
+            margin-top: 80px;
+            font-size: 12px;
+            color: var(--color-light-grey);
+            line-height: 2;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid #efefef;
+            padding: 24px 60px;
+        }
+
+        .footer-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-text {
+            font-size: 11px;
+            color: var(--color-light-grey);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .desktop-links {
+                display: none;
+            }
+
+            .mobile-toggle {
+                display: block;
+            }
+
+            .product-grid {
+                grid-template-columns: 1fr;
+                gap: 56px;
+            }
+
+            .about-grid {
+                grid-template-columns: 1fr;
+                gap: 48px;
+            }
+
+            .about-image-wrapper {
+                order: -1;
+            }
+
+            .section-padding {
+                padding-top: 100px;
+                padding-bottom: 100px;
+            }
+
+            .category-group {
+                margin-bottom: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="container nav-inner">
+            <a href="#" class="logo">S:üng</a>
+            <div class="desktop-links tracked-uppercase">
+                <a href="#pieces">Pieces</a>
+                <a href="#about">About</a>
+                <a href="#process">Process</a>
+                <a href="#contact">Contact</a>
+            </div>
+            <button class="mobile-toggle" id="mobile-toggle">Menu</button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobile-menu">
+        <ul class="tracked-uppercase">
+            <li><a href="#pieces">Pieces</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#process">Process</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <main>
+        
+        <!-- Hero Section -->
+        <section id="hero" class="fade-up">
+            <h1 class="hero-title">S:üng</h1>
+            <p class="hero-tag">Wood, named.</p>
+            <p class="hero-note tracked-uppercase">A limited number of pieces. Every month.</p>
+            <a href="#pieces" class="hero-cta">VIEW THIS MONTH'S PIECES</a>
+        </section>
+
+        <!-- Pieces Section -->
+        <section id="pieces" class="section-padding">
+            <div class="container">
+                
+                <!-- Category: Tables -->
+                <div class="category-group">
+                    <h2 class="category-header fade-up">TABLES</h2>
+                    <div class="product-grid">
+                        
+                        <!-- Product 1 -->
+                        <a href="javascript:void(0)" class="product-card fade-up">
+                            <div class="product-img-wrapper">
+                                <div class="product-img" style="background-image: url('https://image.pollinations.ai/prompt/vintage%20solid%20teak%20live%20edge%20table,%20minimal,%20white%20background,%20product%20photography?width=600&height=800&nologo=true'); background-size: cover; background-position: center;"></div>
+                            </div>
+                            <h3 class="product-title">KÜKI SLAB TABLE</h3>
+                            <p class="product-material">Solid teak, live edge</p>
+                            <p class="product-price">₹ 52,000</p>
+                        </a>
+
+                        <!-- Product 2 -->
+                        <a href="javascript:void(0)" class="product-card fade-up">
+                            <div class="product-img-wrapper" id="img-table-low-reclaimed">
+                                <div class="product-img" style="background-image: url('https://image.pollinations.ai/prompt/vintage%20low%20wooden%20table%20reclaimed%20wood%20iron%20legs,%20minimal,%20white%20background,%20product%20photography?width=600&height=800&nologo=true'); background-size: cover; background-position: center;"></div>
+                            </div>
+                            <h3 class="product-title">NARO LOW TABLE</h3>
+                            <p class="product-material">Reclaimed wood + iron legs</p>
+                            <p class="product-price">₹ 28,000</p>
+                        </a>
+
+                    </div>
+                </div>
+
+                <!-- Category: Chairs -->
+                <div class="category-group">
+                    <h2 class="category-header fade-up">CHAIRS</h2>
+                    <div class="product-grid">
+                        
+                        <!-- Product 3 -->
+                        <a href="javascript:void(0)" class="product-card fade-up">
+                            <div class="product-img-wrapper">
+                                <div class="product-img" style="background-image: url('https://image.pollinations.ai/prompt/vintage%20lounge%20chair%20walnut%20wood%20frame%20woven%20linen%20seat,%20minimal,%20white%20background,%20product%20photography?width=600&height=800&nologo=true'); background-size: cover; background-position: center;"></div>
+                            </div>
+                            <h3 class="product-title">TEMJEN LOUNGE CHAIR</h3>
+                            <p class="product-material">Walnut frame, woven linen seat</p>
+                            <p class="product-price">₹ 34,000</p>
+                        </a>
+
+                        <!-- Product 4 -->
+                        <a href="javascript:void(0)" class="product-card fade-up">
+                            <div class="product-img-wrapper" id="img-stool-solid-wood">
+                                <div class="product-img" style="background-image: url('https://image.pollinations.ai/prompt/vintage%20wooden%20stool%20carved%20solid%20one%20piece%20sal%20wood,%20minimal,%20white%20background,%20product%20photography?width=600&height=800&nologo=true'); background-size: cover; background-position: center;"></div>
+                            </div>
+                            <h3 class="product-title">AO STOOL</h3>
+                            <p class="product-material">Single-piece sal wood</p>
+                            <p class="product-price">₹ 14,000</p>
+                        </a>
+
+                    </div>
+                </div>
+
+                <!-- Category: Storage -->
+                <div class="category-group">
+                    <h2 class="category-header fade-up">STORAGE</h2>
+                    <div class="product-grid">
+                        
+                        <!-- Product 5 -->
+                        <a href="javascript:void(0)" class="product-card fade-up">
+                            <div class="product-img-wrapper">
+                                <div class="product-img" style="background-image: url('https://image.pollinations.ai/prompt/vintage%20three-tier%20wall%20shelf%20bamboo%20and%20teak%20wood,%20minimal,%20white%20background,%20product%20photography?width=600&height=800&nologo=true'); background-size: cover; background-position: center;"></div>
+                            </div>
+                            <h3 class="product-title">SÜNG WALL SHELF</h3>
+                            <p class="product-material">Bamboo and teak, three-tier</p>
+                            <p class="product-price">₹ 18,000</p>
+                        </a>
+
+                        <!-- Product 6 -->
+                        <a href="javascript:void(0)" class="product-card fade-up">
+                            <div class="product-img-wrapper" id="img-cabinet-rosewood">
+                                <div class="product-img" style="background-image: url('https://image.pollinations.ai/prompt/vintage%20rosewood%20two-door%20cabinet,%20minimal,%20white%20background,%20product%20photography?width=600&height=800&nologo=true'); background-size: cover; background-position: center;"></div>
+                            </div>
+                            <h3 class="product-title">LILONG CABINET</h3>
+                            <p class="product-material">Rosewood, two-door</p>
+                            <p class="product-price">₹ 62,000</p>
+                        </a>
+
+                    </div>
+                </div>
+
+                <!-- Editorial Line -->
+                <div class="editorial-footer fade-up">
+                    <p class="editorial-quote">Each piece is made once. When it is gone, it does not return.</p>
+                    <p class="editorial-note">New pieces release the first week of every month.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="section-padding">
+            <div class="container about-grid">
+                <div class="about-content fade-up">
+                    <span class="about-label tracked-uppercase">ABOUT S:üng</span>
+                    <h2 class="about-heading">The word for wood is süng.</h2>
+                    <div class="about-body">
+                        <p>In the AO Naga language of Nagaland, Northeast India, 'süng' means wood. It is the word for forests, for building, for warmth. S:üng was born from that word.</p>
+                        <p>We release a small number of pieces each month. No mass production. Just a few things made carefully, from wood that has a story.</p>
+                        <p>Each piece carries a number. When it sells, that number retires. Nothing is restocked. Nothing is repeated.</p>
+                    </div>
+                </div>
+                <div class="about-image-wrapper fade-up" style="background-image: url('https://image.pollinations.ai/prompt/single%20piece%20of%20beautifully%20carved%20raw%20wood%20leaning%20against%20a%20pure%20white%20wall,%20soft%20natural%20window%20light,%20minimal%20wabi%20sabi%20interior%20photography?width=600&height=800&nologo=true'); background-size: cover; background-position: center;">
+                </div>
+            </div>
+        </section>
+
+        <!-- Process Section -->
+        <section id="process" class="section-padding">
+            <div class="container process-container">
+                <div class="process-header fade-up">
+                    <span class="process-title tracked-uppercase">PROCESS</span>
+                </div>
+                
+                <div class="process-steps">
+                    <div class="process-step fade-up">
+                        <div class="step-number">01 —</div>
+                        <h4 class="step-name tracked-uppercase">THE WOOD IS FOUND</h4>
+                        <p class="step-desc">We source locally. Fallen trees, reclaimed timber. Every piece begins with material that already has a history.</p>
+                    </div>
+
+                    <div class="process-step fade-up">
+                        <div class="step-number">02 —</div>
+                        <h4 class="step-name tracked-uppercase">THE FORM IS DRAWN</h4>
+                        <p class="step-desc">No templates. We sketch each piece by hand. The design emerges from the wood itself.</p>
+                    </div>
+
+                    <div class="process-step fade-up">
+                        <div class="step-number">03 —</div>
+                        <h4 class="step-name tracked-uppercase">THE MAKING</h4>
+                        <p class="step-desc">Hand tools where possible. Slow, deliberate. A single table can take three weeks.</p>
+                    </div>
+
+                    <div class="process-step fade-up">
+                        <div class="step-number">04 —</div>
+                        <h4 class="step-name tracked-uppercase">THE RELEASE</h4>
+                        <p class="step-desc">When it is ready, it goes on the site. One piece. One chance.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="section-padding">
+            <div class="container contact-container fade-up">
+                <span class="contact-label tracked-uppercase">CONTACT</span>
+                <h2 class="contact-heading">Talk to us.</h2>
+                <p class="contact-sub">For inquiries, custom orders, or to ask about a piece.</p>
+
+                <form id="contact-form" class="contact-form">
+                    <div class="form-group">
+                        <input type="text" id="name" placeholder="Name" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" id="email" placeholder="Email" required>
+                    </div>
+                    <div class="form-group">
+                        <textarea id="message" placeholder="Message" required></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn tracked-uppercase">SEND INQUIRY</button>
+                </form>
+
+                <div id="form-success" class="thank-you-msg">
+                    Thank you. We will be in touch shortly.
+                </div>
+
+                <div class="contact-meta">
+                    <p>Dimapur, Nagaland — Northeast India</p>
+                    <p>@sung.studio</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-inner">
+            <span class="footer-text">S:üng © 2025</span>
+            <span class="footer-text">Dimapur, Nagaland, India</span>
+        </div>
+    </footer>
+
+    <!-- Interactive Scripts -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // 1. Navigation Scroll Effect
+            const nav = document.getElementById('navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    nav.classList.add('scrolled');
+                } else {
+                    nav.classList.remove('scrolled');
+                }
+            });
+
+            // 2. Mobile Menu Toggle
+            const mobileToggle = document.getElementById('mobile-toggle');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileLinks = mobileMenu.querySelectorAll('a');
+
+            const toggleMenu = () => {
+                const isOpen = mobileMenu.classList.contains('open');
+                if (isOpen) {
+                    mobileMenu.classList.remove('open');
+                    mobileToggle.textContent = 'MENU';
+                    document.body.style.overflow = '';
+                } else {
+                    mobileMenu.classList.add('open');
+                    mobileToggle.textContent = 'CLOSE';
+                    document.body.style.overflow = 'hidden';
+                }
+            };
+
+            mobileToggle.addEventListener('click', toggleMenu);
+
+            mobileLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    toggleMenu();
+                });
+            });
+
+            // 3. Fade-up Intersection Observer
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.15
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target); // Run once
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.fade-up, .process-step').forEach(element => {
+                observer.observe(element);
+            });
+
+            // 4. Contact Form Submission
+            const form = document.getElementById('contact-form');
+            const successMsg = document.getElementById('form-success');
+
+            if (form) {
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    
+                    form.style.opacity = '0';
+                    setTimeout(() => {
+                        form.style.display = 'none';
+                        successMsg.style.display = 'block';
+                        // Small animation lock for the thank you message
+                        setTimeout(() => {
+                            successMsg.style.opacity = '1';
+                        }, 50);
+                    }, 300);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
